@@ -878,10 +878,10 @@ body.has-home-bar { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)
 <div class="wrap" id="page-hourly" hidden>
   <div class="pagehead"><a href="#">◀ Back to Panchangam</a><h1>Hour by hour</h1></div>
   <div class="tabs" role="tablist" aria-label="Hourly languages" data-keep>
-    <button type="button" role="tab" id="hour-tab-en" aria-controls="pane-hourly" aria-selected="true">English</button>
-    <button type="button" role="tab" id="hour-tab-local" aria-controls="hour-local" aria-selected="false" tabindex="-1">தமிழ்</button>
+    <button type="button" role="tab" id="hour-tab-en" aria-controls="pane-hourly" aria-selected="false" tabindex="-1">English</button>
+    <button type="button" role="tab" id="hour-tab-local" aria-controls="hour-local" aria-selected="true">தமிழ்</button>
   </div>
-  <div class="tabpane" id="pane-hourly" role="tabpanel" aria-labelledby="hour-tab-en" lang="en" data-keep>
+  <div class="tabpane" id="pane-hourly" role="tabpanel" aria-labelledby="hour-tab-en" lang="en" data-keep hidden>
     <div id="hourNoSun" class="nosun" hidden></div>
     <section class="day hourtop" id="hourTop"></section>
     <div class="hfilter" role="group" aria-label="Show">
@@ -892,23 +892,23 @@ body.has-home-bar { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)
     <div class="hours" id="hours"></div>
     <p class="note">Each row is one <button type="button" class="term" data-term="hora">hora</button>, about an hour. When a factor starts or ends inside the hour, the row is split. <button type="button" class="term" data-term="planner">How verdicts are decided</button></p>
   </div>
-  <div class="tabpane" id="hour-local" role="tabpanel" aria-labelledby="hour-tab-local" lang="ta" data-keep hidden></div>
+  <div class="tabpane" id="hour-local" role="tabpanel" aria-labelledby="hour-tab-local" lang="ta" data-keep></div>
 </div>
 
 <div class="wrap" id="page-meanings" hidden>
   <div class="pagehead"><a href="#">◀ Back to Panchangam</a><h1>Meanings</h1></div>
   <div class="tabpane" id="pane-meanings">
     <div class="tabs" role="tablist" aria-label="Meaning languages">
-      <button type="button" role="tab" id="meaning-tab-en" aria-controls="meaning-en" aria-selected="true">English</button>
-      <button type="button" role="tab" id="meaning-tab-ta" aria-controls="meaning-ta" aria-selected="false">Regional language · <span class="ta">மாநில மொழி</span></button>
+      <button type="button" role="tab" id="meaning-tab-en" aria-controls="meaning-en" aria-selected="false" tabindex="-1">English</button>
+      <button type="button" role="tab" id="meaning-tab-ta" aria-controls="meaning-ta" aria-selected="true">Regional language · <span class="ta">மாநில மொழி</span></button>
     </div>
-    <div id="meaning-en" role="tabpanel" aria-labelledby="meaning-tab-en">
+    <div id="meaning-en" role="tabpanel" aria-labelledby="meaning-tab-en" hidden>
     <p class="hint">What each Panchangam word means and why people use it, with the full list of names.</p>
     <nav class="jump" id="jump" aria-label="Jump to"></nav>
     <div class="gloss" id="gloss"></div>
     <div class="lists" id="lists"></div>
     </div>
-    <div id="meaning-ta" role="tabpanel" aria-labelledby="meaning-tab-ta" lang="ta" data-keep hidden></div>
+    <div id="meaning-ta" role="tabpanel" aria-labelledby="meaning-tab-ta" lang="ta" data-keep></div>
   </div>
 </div>
 
@@ -4937,6 +4937,8 @@ const MEANINGS_HI = {
     loc(document.body);
   }
 
+  hourlyTab('local');  // Hour by hour opens on the regional-language tab
+  meaningTab('ta');    // Meanings opens on the regional-language tab
   applyLang(LANG.code);
   start();
   route();
