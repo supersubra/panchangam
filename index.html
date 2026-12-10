@@ -687,6 +687,67 @@ body.has-home-bar { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)
   #hsPrintSheet .summary-table td::before { content: none; }
   #hsPrintSheet .ta { color: black; }
 }
+
+/* App bar and bottom navigation: brown, white ink, full device width.
+   Keep this block last so it overrides the earlier rules. */
+:root { --bar-brown: #5c3a21; --bar-ink: #ffffff; }
+#app [data-hdr="today"], :is(#hspage, #skpage) header.top {
+  position: relative; left: 50%; transform: translateX(-50%);
+  width: 100vw; max-width: none; flex: none; box-sizing: border-box;
+  margin: 0; padding: 12px 20px; border: 0; border-radius: 0;
+  background: var(--bar-brown); color: var(--bar-ink);
+}
+#app [data-hdr="today"] .home-appbar { flex: 1 1 auto; width: auto; padding: 0; background: transparent; color: var(--bar-ink); border-radius: 0; }
+#app [data-hdr="today"] .home-appbar h1,
+#app [data-hdr="today"] .home-appbar h1 small,
+#app [data-hdr="today"] .title-shortcut,
+#app [data-hdr="today"] .theme-toggle,
+#app [data-hdr="today"] .langsel,
+#app [data-hdr="today"] .fontbox select,
+#app [data-hdr="today"] .fontbox > span { color: var(--bar-ink); }
+#app [data-hdr="today"] .home-appbar h1 small { opacity: .9; }
+#app [data-hdr="today"] .theme-toggle { background: rgb(255 255 255 / .12); }
+#app [data-hdr="today"] .langbox { border: 1px solid rgb(255 255 255 / .55); border-radius: 30px; background: transparent; }
+#app [data-hdr="today"] .langbox svg { stroke: var(--bar-ink); }
+#app [data-hdr="today"] .langsel,
+#app [data-hdr="today"] .fontbox select { background: transparent; }
+#app [data-hdr="today"] select option { color: #2b1a0e; background: #fffdf7; }
+#app [data-hdr="today"] .fontbox { border: 0; background: transparent; }
+#app [data-hdr="today"] .logo .disc { fill: rgb(255 255 255 / .18); stroke: var(--bar-ink); }
+#app [data-hdr="today"] .logo .ray { stroke: var(--bar-ink); }
+#app [data-hdr="today"] .logo .core { fill: var(--bar-ink); }
+:is(#hspage, #skpage) header.top h1,
+:is(#hspage, #skpage) header.top h1 small { color: var(--bar-ink); }
+:is(#hspage, #skpage) header.top h1 small { opacity: .9; }
+:is(#hspage, #skpage) header.top .logo .disc { fill: rgb(255 255 255 / .18); stroke: var(--bar-ink); }
+:is(#hspage, #skpage) header.top .logo .ray { stroke: var(--bar-ink); }
+:is(#hspage, #skpage) header.top .logo .core { fill: var(--bar-ink); }
+:is(#hspage, #skpage) header.top .ta { color: var(--bar-ink); opacity: .9; }
+
+/* Phone bottom navigation (fixed) */
+#app .nav {
+  position: fixed; bottom: 0; left: 0; right: 0; max-width: none; width: 100%; margin: 0;
+  border: 0; border-radius: 0; background: var(--bar-brown); box-shadow: 0 -2px 8px rgb(0 0 0 / .18);
+}
+#app .nav button, #app .nav .lbl, #app .nav .ta, #app .nav .ico, #app .nav svg, #app .nav .out { color: var(--bar-ink); }
+#app .nav button { background: transparent; }
+#app .nav button[aria-selected="true"] { background: rgb(255 255 255 / .2); border-color: transparent; box-shadow: none; }
+#app .nav #tab-slokasaagar, #app .nav #tab-slokasaagar[aria-selected="true"] { box-shadow: none; }
+#app .nav .out { opacity: .85; }
+@media (max-width: 1023px) { #app .nav .ico { background: transparent; } }
+/* Wider screens: the same bar sits in the page flow, so keep it rounded and show icon tiles */
+@media screen and (min-width: 1024px) {
+  #app .nav { position: static; border-radius: 12px; box-shadow: none; }
+  #app .nav .ico { background: rgb(255 255 255 / .14); }
+  #app .nav button:hover { background: rgb(255 255 255 / .12); }
+  #app .nav button[aria-selected="true"] .ico { background: var(--bar-ink); color: var(--bar-brown); }
+  #app .nav button[aria-selected="true"] { background: rgb(255 255 255 / .2); }
+}
+
+/* Sub-page Home bar (fixed bottom) */
+.home-bar:not([hidden]) { background: var(--bar-brown); border-top: 0; box-shadow: 0 -2px 8px rgb(0 0 0 / .18); }
+.home-bar a { background: rgb(255 255 255 / .16); color: var(--bar-ink); }
+.home-bar a:focus-visible { outline-color: var(--bar-ink); }
 </style>
 
 <div class="wrap" id="adminpage" data-keep hidden>
