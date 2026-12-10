@@ -877,7 +877,11 @@ body.has-home-bar { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)
 
 <div class="wrap" id="page-hourly" hidden>
   <div class="pagehead"><a href="#">◀ Back to Panchangam</a><h1>Hour by hour</h1></div>
-  <div class="tabpane" id="pane-hourly">
+  <div class="tabs" role="tablist" aria-label="Hourly languages" data-keep>
+    <button type="button" role="tab" id="hour-tab-en" aria-controls="pane-hourly" aria-selected="true">English</button>
+    <button type="button" role="tab" id="hour-tab-local" aria-controls="hour-local" aria-selected="false" tabindex="-1">தமிழ்</button>
+  </div>
+  <div class="tabpane" id="pane-hourly" role="tabpanel" aria-labelledby="hour-tab-en" lang="en" data-keep>
     <div id="hourNoSun" class="nosun" hidden></div>
     <section class="day hourtop" id="hourTop"></section>
     <div class="hfilter" role="group" aria-label="Show">
@@ -888,6 +892,7 @@ body.has-home-bar { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)
     <div class="hours" id="hours"></div>
     <p class="note">Each row is one <button type="button" class="term" data-term="hora">hora</button>, about an hour. When a factor starts or ends inside the hour, the row is split. <button type="button" class="term" data-term="planner">How verdicts are decided</button></p>
   </div>
+  <div class="tabpane" id="hour-local" role="tabpanel" aria-labelledby="hour-tab-local" lang="ta" data-keep hidden></div>
 </div>
 
 <div class="wrap" id="page-meanings" hidden>
@@ -3292,6 +3297,111 @@ const MEANINGS_TA = {
   root.I18N = { LANGS, tx, indic, missing, MAP, DUP };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+// Plain-language translations for the hourly page. Hindi is the requested fallback
+// for every home language other than Tamil. Calculations stay in the engine.
+(function (root) {
+  const TEXT = [
+    ['Show', 'காட்டு', 'दिखाएँ'],
+    ['All hours', 'எல்லா நேரங்களும்', 'सभी समय'],
+    ['Only good times', 'நல்ல நேரங்கள் மட்டும்', 'केवल शुभ समय'],
+    ['Good times by day', 'பகலில் நல்ல நேரங்கள்', 'दिन के शुभ समय'],
+    ['Good times at night', 'இரவில் நல்ல நேரங்கள்', 'रात के शुभ समय'],
+    ['No fully good period on this day. Switch to "All hours" to see the mixed ones.', 'இன்று முழுமையாக நல்ல நேரம் இல்லை. கலவையான நேரங்களைக் காண "எல்லா நேரங்களும்" என்பதைத் தேர்ந்தெடுக்கவும்.', 'आज पूरी तरह शुभ समय नहीं है। मिले-जुले समय देखने के लिए "सभी समय" चुनें।'],
+    ['No fully good period', 'முழுமையாக நல்ல நேரம் இல்லை', 'पूरी तरह शुभ समय नहीं है'],
+    ['Each row is one', 'ஒவ்வொரு வரியும் ஒரு', 'हर पंक्ति एक'],
+    [', about an hour. When a factor starts or ends inside the hour, the row is split.', ', சுமார் ஒரு மணி நேரம். அந்த நேரத்திற்குள் ஏதேனும் ஒரு அம்சம் தொடங்கினாலோ முடிந்தாலோ, வரி பிரித்துக் காட்டப்படும்.', ', लगभग एक घंटा है। इस बीच कोई कारक शुरू या समाप्त हो तो पंक्ति को बाँटकर दिखाया जाता है।'],
+    ['How verdicts are decided', 'ராகு காலம் அல்லது எமகண்டம் இருந்தால் தவிர்க்கவும். மற்ற நேரங்களில் நல்ல மற்றும் தீய அம்சங்களின் எண்ணிக்கையை ஒப்பிட்டு முடிவு காட்டப்படுகிறது.', 'राहु काल या यमगण्ड में समय टालें। अन्य समय में शुभ और अशुभ कारकों की संख्या की तुलना से निर्णय दिखाया जाता है।'],
+    ['Day · sunrise', 'பகல் · சூரிய உதயம்', 'दिन · सूर्योदय'],
+    ['Night · sunset', 'இரவு · சூரிய அஸ்தமனம்', 'रात · सूर्यास्त'],
+    ['Now', 'இப்போது', 'अभी'],
+    ['Best', 'மிக நல்லது', 'अति शुभ'],
+    ['Good for:', 'இவற்றிற்கு ஏற்றது:', 'इनके लिए शुभ:'],
+    ['Still usable for:', 'இவற்றிற்கு பயன்படுத்தலாம்:', 'इनके लिए उपयोग कर सकते हैं:'],
+    ['Why avoid', 'ஏன் தவிர்க்க வேண்டும்', 'क्यों टालें'],
+    ['Caution', 'கவனம் தேவை', 'सावधानी'],
+    ['Good', 'நல்லது', 'शुभ'],
+    ['Mixed', 'நன்மையும் தீமையும் கலந்தது', 'मिला-जुला'],
+    ['Avoid', 'தவிர்க்கவும்', 'टालें'],
+    ['routine work', 'வழக்கமான வேலைகள்', 'रोज़मर्रा के काम'],
+    ['Rahu Kalam', 'ராகு காலம்', 'राहु काल'],
+    ['Yamagandam', 'எமகண்டம்', 'यमगण्ड'],
+    ['Gulika Kalam', 'குளிகை காலம்', 'गुलिक काल'],
+    ['Gulika', 'குளிகை', 'गुलिक'],
+    ['Abhijit Muhurtham', 'அபிஜித் முகூர்த்தம்', 'अभिजित मुहूर्त'],
+    ['Vishti (Bhadra) Karana', 'விஷ்டி (பத்ரா) கரணம்', 'विष्टि (भद्रा) करण'],
+    ['Unfavourable Yoga', 'சாதகமற்ற யோகம்', 'अशुभ योग'],
+    ['Ashtami / Navami Tithi', 'அஷ்டமி / நவமி திதி', 'अष्टमी / नवमी तिथि'],
+    ['Work begun in Rahu Kalam is believed not to go well.', 'ராகு காலத்தில் தொடங்கும் வேலை நன்றாக அமையாது என்பது நம்பிக்கை.', 'मान्यता है कि राहु काल में शुरू किया गया काम अच्छा नहीं चलता।'],
+    ['Linked with Yama; avoided for journeys and new ventures.', 'எமனுடன் தொடர்புடைய காலம்; பயணங்களுக்கும் புதிய முயற்சிகளுக்கும் தவிர்க்கப்படுகிறது.', 'यम से जुड़ा समय; यात्रा और नए कामों के लिए टाला जाता है।'],
+    ['Whatever is done is believed to repeat. Avoid loans and sad events; fine for buying gold or repaying debts.', 'இந்நேரத்தில் செய்யும் செயல் மீண்டும் நிகழும் என்பது நம்பிக்கை. கடன் வாங்குதல், துக்க நிகழ்வுகளைத் தவிர்க்கவும்; தங்கம் வாங்கவும் கடனைத் திருப்பிச் செலுத்தவும் ஏற்றது.', 'मान्यता है कि इस समय किए काम दोहराते हैं। कर्ज़ लेना और दुख के कार्य टालें; सोना खरीदने या कर्ज़ चुकाने के लिए ठीक है।'],
+    ['Midday muhurtham believed to overcome many bad factors.', 'பல தீய அம்சங்களைக் குறைக்கும் என நம்பப்படும் நண்பகல் முகூர்த்தம்.', 'दोपहर का मुहूर्त, जो मान्यता के अनुसार कई अशुभ कारकों का प्रभाव घटाता है।'],
+    ['Considered unfavourable for starting new work.', 'புதிய வேலை தொடங்க சாதகமற்றதாகக் கருதப்படுகிறது.', 'नया काम शुरू करने के लिए अशुभ माना जाता है।'],
+    ['This Yoga is avoided when fixing a muhurtham.', 'முகூர்த்தம் தேர்ந்தெடுக்கும்போது இந்த யோகம் தவிர்க்கப்படுகிறது.', 'मुहूर्त चुनते समय यह योग टाला जाता है।'],
+    ['Tamil practice avoids these Tithis for new beginnings.', 'தமிழர் வழக்கில் புதிய தொடக்கங்களுக்கு இந்தத் திதிகள் தவிர்க்கப்படுகின்றன.', 'तमिल परंपरा में नई शुरुआत के लिए ये तिथियाँ टाली जाती हैं।'],
+    ["New moon day: good for ancestors' rites, avoided for new beginnings.", 'அமாவாசை நாள்: முன்னோர் வழிபாட்டிற்கு ஏற்றது; புதிய தொடக்கங்களுக்குத் தவிர்க்கப்படுகிறது.', 'अमावस्या: पितृ कर्म के लिए उचित, नई शुरुआत के लिए टाली जाती है।'],
+    ['Soram stands for loss; things begun may not last.', 'சோரம் என்பது இழப்பைக் குறிக்கும்; தொடங்கும் செயல்கள் நிலைக்காமல் போகலாம்.', 'सोरम हानि का संकेत है; शुरू किए काम टिक नहीं सकते।'],
+    ['Visham means poison; results are believed to be harmful.', 'விஷம் என்றால் நஞ்சு; விளைவுகள் தீமையாக அமையலாம் என்பது நம்பிக்கை.', 'विषम का अर्थ विष है; मान्यता है कि परिणाम हानिकारक हो सकते हैं।'],
+    ['Rogam means illness; avoided especially for health matters and travel.', 'ரோகம் என்றால் நோய்; குறிப்பாக உடல்நலம் தொடர்பான செயல்களுக்கும் பயணத்திற்கும் தவிர்க்கப்படுகிறது.', 'रोगम बीमारी का संकेत है; विशेषकर स्वास्थ्य संबंधी कार्य और यात्रा टाली जाती है।'],
+    ['Mars hora is linked with quarrels and haste; avoided for new beginnings.', 'செவ்வாய் ஓரை சண்டை, அவசரத்துடன் தொடர்புடையது; புதிய தொடக்கங்களுக்குத் தவிர்க்கப்படுகிறது.', 'मंगल होरा झगड़े और जल्दबाज़ी से जुड़ी है; नई शुरुआत के लिए टाली जाती है।'],
+    ['Saturn hora is linked with delays; avoided for new beginnings.', 'சனி ஓரை தாமதத்துடன் தொடர்புடையது; புதிய தொடக்கங்களுக்குத் தவிர்க்கப்படுகிறது.', 'शनि होरा देरी से जुड़ी है; नई शुरुआत के लिए टाली जाती है।'],
+    ['any auspicious beginning', 'எந்த நல்ல தொடக்கமும்', 'कोई भी शुभ शुरुआत'],
+    ['ceremonies', 'சுப நிகழ்ச்சிகள்', 'समारोह'],
+    ['starting new work', 'புதிய வேலை தொடங்குதல்', 'नया काम शुरू करना'],
+    ['job and career matters', 'வேலை, தொழில் தொடர்பானவை', 'नौकरी और करियर के काम'],
+    ['business deals', 'வணிக ஒப்பந்தங்கள்', 'व्यापारिक सौदे'],
+    ['sales', 'விற்பனை', 'बिक्री'],
+    ['investments', 'முதலீடுகள்', 'निवेश'],
+    ['money matters', 'பண விவகாரங்கள்', 'धन संबंधी काम'],
+    ['purchases', 'பொருட்கள் வாங்குதல்', 'खरीदारी'],
+    ['deposits', 'வைப்புத்தொகை செலுத்துதல்', 'जमा करना'],
+    ['travel', 'பயணம்', 'यात्रा'],
+    ['house-warming', 'புதுமனை புகுவிழா', 'गृह प्रवेश'],
+    ['family matters', 'குடும்ப விவகாரங்கள்', 'पारिवारिक काम'],
+    ['weddings', 'திருமணம்', 'विवाह'],
+    ['education', 'கல்வி', 'शिक्षा'],
+    ['religious work', 'இறைப்பணி', 'धार्मिक कार्य'],
+    ['important beginnings', 'முக்கியமான தொடக்கங்கள்', 'महत्वपूर्ण शुरुआत'],
+    ['buying jewellery, clothes or vehicles', 'நகை, ஆடை அல்லது வாகனம் வாங்குதல்', 'गहने, कपड़े या वाहन खरीदना'],
+    ['marriage talks', 'திருமணப் பேச்சுவார்த்தை', 'विवाह की बातचीत'],
+    ['arts', 'கலைகள்', 'कला'],
+    ['studies', 'படிப்பு', 'पढ़ाई'],
+    ['writing', 'எழுதுதல்', 'लेखन'],
+    ['business', 'வணிகம்', 'व्यापार'],
+    ['signing papers', 'ஆவணங்களில் கையொப்பமிடுதல்', 'दस्तावेज़ों पर हस्ताक्षर'],
+    ['meeting people', 'மக்களைச் சந்தித்தல்', 'लोगों से मिलना'],
+    ['household matters', 'வீட்டு வேலைகள்', 'घरेलू काम'],
+    ['meeting officials', 'அதிகாரிகளைச் சந்தித்தல்', 'अधिकारियों से मिलना'],
+    ['government work', 'அரசு தொடர்பான வேலைகள்', 'सरकारी काम'],
+    ['hora', 'ஓரை', 'होरा'],
+    ['Gowri', 'கௌரி', 'गौरी'],
+    ['Yoga', 'யோகம்', 'योग'],
+    ['AM', 'காலை', 'पूर्वाह्न'],
+    ['PM', 'பிற்பகல்', 'अपराह्न'],
+    ['The Sun does not rise or does not set in ', 'இன்று சூரிய உதயம் அல்லது அஸ்தமனம் இல்லாத இடம்: ', 'आज इस स्थान में सूर्योदय या सूर्यास्त नहीं होता: '],
+    [' on this day, so a sunrise-based Panchangam cannot be worked out here. Please choose a city closer to the equator.', '. எனவே சூரிய உதயத்தை அடிப்படையாகக் கொண்ட பஞ்சாங்கத்தைக் கணிக்க முடியாது. பூமத்திய ரேகைக்கு அருகிலுள்ள நகரத்தைத் தேர்ந்தெடுக்கவும்.', '। इसलिए सूर्योदय पर आधारित पंचांग की गणना नहीं हो सकती। भूमध्य रेखा के पास का शहर चुनें।']
+  ];
+  function translator(code, names, i18n) {
+    const dict = Object.fromEntries(TEXT.map(row => [row[0], row[code === 'ta' ? 1 : 2]]));
+    // fmt() adds abbreviated weekday/month labels to times after midnight.
+    for (const field of ['month', 'weekday']) {
+      const count = field === 'month' ? 12 : 7;
+      for (let i = 0; i < count; i++) {
+        const date = new Date(Date.UTC(2026, field === 'month' ? i : 0, field === 'month' ? 1 : i + 4));
+        const options = { [field]: 'short', timeZone: 'UTC' };
+        dict[new Intl.DateTimeFormat('en-US', options).format(date)] = new Intl.DateTimeFormat(code + '-IN', options).format(date);
+      }
+    }
+    const name = pair => code === 'ta' ? pair[1] : i18n.tx(pair[1], 'hi');
+    for (const list of [Object.values(names.planet), Object.values(names.gowri), names.yoga, names.tithi]) {
+      for (const pair of list) dict[pair[0]] = name(pair).replace(/\u200b/g, '');
+    }
+    const pattern = new RegExp(Object.keys(dict).sort((a, b) => b.length - a.length)
+      .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+    return text => text.replace(pattern, match => dict[match]);
+  }
+  root.HourlyI18N = { translator };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
 </script>
 <script>
 (function () {
@@ -3486,6 +3596,7 @@ const MEANINGS_TA = {
       $('hourTop').innerHTML = ''; $('hours').innerHTML = '';
       $('nosun').textContent = $('hourNoSun').textContent = `The Sun does not rise or does not set in ${c.name} on this day, so a sunrise-based Panchangam cannot be worked out here. Please choose a city closer to the equator.`;
       $('hourNoSun').hidden = false;
+      renderHourlyTranslation();
       return;
     }
     $('nosun').hidden = true; $('hourNoSun').hidden = true; $('panels').hidden = false;
@@ -3590,17 +3701,63 @@ const MEANINGS_TA = {
       if (!segs.length) return;
       rows++;
       const h = row.hora, isNow = now >= h.start && now < h.end;
-      html += `<div class="hrow${isNow ? ' now' : ''}"><div class="ht">${isNow ? '<span class="nowtag">Now</span>' : ''}<span class="when">${fmt(h.start)} – ${fmt(h.end)}</span><span class="pl">${esc(h.name[0])} hora · ${esc(h.name[1])}</span></div>
+      html += `<div class="hrow${isNow ? ' now' : ''}"><div class="ht">${isNow ? '<span class="nowtag">Now</span>' : ''}<span class="when">${fmt(h.start)} – ${fmt(h.end)}</span><span class="pl">${esc(h.name[0])} hora</span></div>
         <div class="segs">${segs.map(sg => segHTML(sg, row.segs.length > 1)).join('')}</div></div>`;
     });
     if (!rows) html += '<div class="hrow"><div></div><div>No fully good period on this day. Switch to "All hours" to see the mixed ones.</div></div>';
     $('hours').innerHTML = html;
+    renderHourlyTranslation();
   }
   function setFilter(g) {
     goodOnly = g; $('fAll').setAttribute('aria-pressed', !g); $('fGood').setAttribute('aria-pressed', g); update();
   }
-  $('fAll').addEventListener('click', () => setFilter(false));
-  $('fGood').addEventListener('click', () => setFilter(true));
+  function hourlyTab(key) {
+    for (const k of ['en', 'local']) {
+      $(k === 'en' ? 'pane-hourly' : 'hour-local').hidden = k !== key;
+      $('hour-tab-' + k).setAttribute('aria-selected', String(k === key));
+      $('hour-tab-' + k).tabIndex = k === key ? 0 : -1;
+    }
+  }
+  for (const key of ['en', 'local']) {
+    $('hour-tab-' + key).addEventListener('click', () => hourlyTab(key));
+    $('hour-tab-' + key).addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      const next = e.key === 'Home' ? 'en' : e.key === 'End' ? 'local' : key === 'en' ? 'local' : 'en';
+      hourlyTab(next); $('hour-tab-' + next).focus();
+    });
+  }
+  $('page-hourly').addEventListener('click', e => {
+    const b = e.target.closest('.pill');
+    if (b) setFilter(b.id.startsWith('fGood'));
+  });
+  function renderHourlyTranslation() {
+    const code = LANG.code === 'ta' ? 'ta' : 'hi';
+    $('hour-tab-local').textContent = code === 'ta' ? 'தமிழ்' : 'हिन्दी';
+    const target = $('hour-local');
+    target.lang = code;
+    if (code === 'hi') ensureFont('hi');
+    target.style.fontFamily = code === 'hi' ? '"Noto Sans Devanagari", sans-serif' : '';
+    const copy = $('pane-hourly').cloneNode(true);
+    copy.querySelectorAll('[id]').forEach(el => { el.id += '-local'; });
+    const translate = HourlyI18N.translator(code, P.N, I);
+    const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const n = walker.currentNode;
+      if (!n.parentElement.closest('.date')) n.nodeValue = translate(n.nodeValue);
+    }
+    copy.querySelectorAll('[aria-label]').forEach(el => el.setAttribute('aria-label', translate(el.getAttribute('aria-label'))));
+    const date = copy.querySelector('.date .big');
+    if (date) date.textContent = new Intl.DateTimeFormat(code === 'ta' ? 'ta-IN' : 'hi-IN', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'
+    }).format(new Date(Date.UTC(state.y, state.m - 1, state.d)));
+    // Keep the translated page self-contained; the glossary dialog is English.
+    copy.querySelectorAll('.term').forEach(button => {
+      const span = document.createElement('span'); span.textContent = button.textContent;
+      button.replaceWith(span);
+    });
+    target.replaceChildren(...copy.childNodes);
+  }
 
   function update() {
     const app = $('app'); app.classList.add('busy');
@@ -3608,6 +3765,7 @@ const MEANINGS_TA = {
     try { render(); } catch (e) {
       $('summary').innerHTML=''; $('panels').hidden=true; $('nosun').hidden=true;
       $('hourTop').innerHTML=''; $('hours').innerHTML=''; $('methodDetails').textContent='';
+      renderHourlyTranslation();
       showMsg(state.method==='vakya' && (state.y<1900 || state.y>2100)
         ? 'Vakya is available for 1900–2100. Choose another date or select Drik.'
         : 'Could not calculate for this date. Please try another date.');
