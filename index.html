@@ -748,6 +748,21 @@ body.has-home-bar { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)
 .home-bar:not([hidden]) { background: var(--bar-brown); border-top: 0; box-shadow: 0 -2px 8px rgb(0 0 0 / .18); }
 .home-bar a { background: rgb(255 255 255 / .16); color: var(--bar-ink); }
 .home-bar a:focus-visible { outline-color: var(--bar-ink); }
+
+/* Sub-page headings (Selected day, Hour by hour, Meanings, Sloka Saagar, Disclaimer): same brown full-width app bar */
+[id^="page-"] > .pagehead {
+  position: relative; left: 50%; transform: translateX(-50%);
+  width: 100vw; box-sizing: border-box; margin: 0; gap: 6px;
+  padding: 14px 20px; border-radius: 0; background: var(--bar-brown); color: var(--bar-ink);
+}
+[id^="page-"] > .pagehead a { color: var(--bar-ink); opacity: .9; }
+[id^="page-"] > .pagehead h1, [id^="page-"] > .pagehead h1 small, [id^="page-"] > .pagehead .ta { color: var(--bar-ink); }
+[id^="page-"] > .pagehead h1 small { opacity: .9; }
+/* Language tab bars on Hour by hour and Meanings (the Horoscope and Sankalpa tiles keep their own style) */
+.tabs:not(.hs-tabs) { position: relative; left: 50%; transform: translateX(-50%); width: 100vw; box-sizing: border-box; margin: 0; padding: 0 12px; border-bottom: 0; background: var(--bar-brown); }
+.tabs:not(.hs-tabs) button { color: rgb(255 255 255 / .75); border-bottom-color: transparent; }
+.tabs:not(.hs-tabs) button[aria-selected="true"] { color: var(--bar-ink); border-bottom-color: var(--bar-ink); background: rgb(255 255 255 / .12); }
+.tabs:not(.hs-tabs) .ta { color: inherit; }
 </style>
 
 <div class="wrap" id="adminpage" data-keep hidden>
